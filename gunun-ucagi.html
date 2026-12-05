@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Günün Uçağı</title>
+<meta name="description" content="Her gün havacılık tarihinden ve günümüzden bir uçak: görseli, hikâyesi ve teknik bilgileri.">
+<style>
+  :root {
+    --lacivert: #0b2545;
+    --mavi: #13315c;
+    --zemin: #eef3f8;
+    --kart: #ffffff;
+    --metin: #1b2a3a;
+    --soluk: #5b6b7c;
+    --cizgi: #d9e2ec;
+    --vurgu: #1e6bd6;
+    --secili: #e6efff;
+    --donum: #a15c07;
+    --donum-zemin: #fdf0dc;
+    --populer: #1d4ed8;
+    --populer-zemin: #e3ebff;
+    --sektor: #04704f;
+    --sektor-zemin: #dcf5ea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --zemin: #0c1622;
+      --kart: #132233;
+      --metin: #e4ecf4;
+      --soluk: #9fb0c2;
+      --cizgi: #24384d;
+      --vurgu: #6aa5ff;
+      --secili: #1b3350;
+      --donum: #f3b25e;
+      --donum-zemin: #3a2a12;
+      --populer: #9db8ff;
+      --populer-zemin: #1e2b52;
+      --sektor: #6ee0b4;
+      --sektor-zemin: #123a2d;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--zemin);
+    color: var(--metin);
+    line-height: 1.6;
+  }
+  .kap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+  /* Üst bölüm */
+  .ust {
+    background: linear-gradient(160deg, #0b2545 0%, #13315c 55%, #1f4f82 100%);
+    color: #fff;
+    padding: 36px 0 84px;
+  }
+  .ust-etiket {
+    margin: 0;
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: .85rem; letter-spacing: .12em; text-transform: uppercase; opacity: .85;
+  }
+  .ust-etiket svg { width: 18px; height: 18px; fill: currentColor; }
+  .ust h1 { margin: 6px 0 4px; font-size: clamp(1.6rem, 3.5vw, 2.3rem); font-weight: 700; }
+  .geri-sayim { margin: 0; opacity: .85; font-variant-numeric: tabular-nums; }
+
+  /* Uçak kartı */
+  .kart {
+    margin-top: -60px;
+    background: var(--kart);
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(11, 37, 69, .15);
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 880px) {
+    .kart { grid-template-columns: 1.15fr 1fr; }
+  }
+  .gorsel { margin: 0; background: #0d1b2a; display: flex; flex-direction: column; }
+  .gorsel-cerceve {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    width: 100%;
+    flex: 1;
+    min-height: 240px;
+  }
+  .gorsel-cerceve img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: contain;
+    opacity: 0; transition: opacity .4s;
+  }
+  .gorsel-cerceve img.hazir { opacity: 1; }
+  .yer-tutucu {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    color: #8da9c4; font-size: .95rem; text-align: center; padding: 20px;
+  }
+  .yer-tutucu svg { width: 64px; height: 64px; fill: currentColor; opacity: .6; }
+  .yukleniyor .yer-tutucu svg { animation: suzul 1.6s ease-in-out infinite; }
+  @keyframes suzul { 50% { transform: translateY(-8px); } }
+  .gorsel figcaption {
+    font-size: .75rem; color: #9fb3c8; padding: 8px 14px; background: #0a1520;
+    min-height: 2.2em;
+  }
+  .gorsel figcaption a { color: #c4d6ea; }
+
+  .icerik { padding: 26px 28px 28px; }
+  .ust-satir { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .rozet {
+    display: inline-block; padding: 3px 10px; border-radius: 999px;
+    font-size: .78rem; font-weight: 600; letter-spacing: .02em;
+  }
+  .k-donum { color: var(--donum); background: var(--donum-zemin); }
+  .k-populer { color: var(--populer); background: var(--populer-zemin); }
+  .k-sektor { color: var(--sektor); background: var(--sektor-zemin); }
+  .gun-etiketi { font-size: .85rem; color: var(--soluk); }
+  .icerik h2 { margin: 10px 0 6px; font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.2; }
+  .neden { margin: 0 0 16px; font-weight: 600; color: var(--vurgu); }
+  .ozellikler {
+    display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px;
+    margin: 0 0 16px; padding: 14px 16px; border: 1px solid var(--cizgi); border-radius: 10px;
+    font-size: .93rem;
+  }
+  .ozellikler dt { color: var(--soluk); }
+  .ozellikler dd { margin: 0; font-weight: 500; }
+  .bilgi { margin: 0 0 16px; }
+  .baglantilar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 0; }
+  .baglantilar a { color: var(--vurgu); font-weight: 600; text-decoration: none; }
+  .baglantilar a:hover { text-decoration: underline; }
+  button {
+    font: inherit; cursor: pointer;
+    border: 1px solid var(--cizgi); background: transparent; color: var(--metin);
+    padding: 6px 14px; border-radius: 8px;
+  }
+  button:hover { border-color: var(--vurgu); color: var(--vurgu); }
+
+  /* Geçmiş tablosu */
+  .gecmis { margin: 36px 0 20px; }
+  .gecmis h2 { margin: 0 0 2px; font-size: 1.3rem; }
+  .gecmis .aciklama { margin: 0 0 12px; color: var(--soluk); font-size: .9rem; }
+  .tablo-kap {
+    background: var(--kart); border-radius: 12px; border: 1px solid var(--cizgi);
+    max-height: 460px; overflow: auto;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--cizgi); }
+  th {
+    position: sticky; top: 0; background: var(--kart);
+    font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--soluk);
+  }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover { background: var(--secili); }
+  tbody tr.secili { background: var(--secili); box-shadow: inset 3px 0 0 var(--vurgu); }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.tarih { white-space: nowrap; color: var(--soluk); font-variant-numeric: tabular-nums; }
+  td.ad { font-weight: 600; }
+  .bugun-isareti {
+    margin-left: 6px; font-size: .7rem; font-weight: 700; color: #fff; background: var(--vurgu);
+    padding: 1px 7px; border-radius: 999px; vertical-align: middle;
+  }
+  .tablo-alt { margin-top: 10px; }
+  @media (max-width: 560px) {
+    th.tur, td.tur { display: none; }
+    .icerik { padding: 20px; }
+  }
+
+  footer { color: var(--soluk); font-size: .8rem; padding: 10px 0 40px; }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+
+<header class="ust">
+  <div class="kap">
+    <p class="ust-etiket">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>
+      Günün Uçağı
+    </p>
+    <h1 id="baslik-tarih">&nbsp;</h1>
+    <p class="geri-sayim">Sıradaki uçak <span id="geri-sayim">--:--:--</span> sonra</p>
+  </div>
+</header>
+
+<main class="kap">
+  <article class="kart" aria-live="polite">
+    <figure class="gorsel">
+      <div class="gorsel-cerceve yukleniyor" id="gorsel-cerceve">
+        <img id="gorsel" alt="" decoding="async">
+        <div class="yer-tutucu" id="yer-tutucu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>
+          <span id="yer-tutucu-metin">Görsel yükleniyor…</span>
+        </div>
+      </div>
+      <figcaption id="gorsel-kredi"></figcaption>
+    </figure>
+
+    <div class="icerik">
+      <div class="ust-satir">
+        <span class="rozet" id="rozet"></span>
+        <span class="gun-etiketi" id="gun-etiketi"></span>
+      </div>
+      <h2 id="ucak-adi"></h2>
+      <p class="neden" id="neden"></p>
+      <dl class="ozellikler" id="ozellikler"></dl>
+      <p class="bilgi" id="bilgi"></p>
+      <p class="baglantilar">
+        <a id="wiki-link" href="#" target="_blank" rel="noopener">Vikipedi'de oku →</a>
+        <button id="bugune-don" type="button" hidden>Bugünün uçağına dön</button>
+      </p>
+    </div>
+  </article>
+
+  <section class="gecmis" aria-labelledby="gecmis-baslik">
+    <h2 id="gecmis-baslik">Gösterilen uçaklar</h2>
+    <p class="aciklama">En son gösterilen en üstte. Bir satıra tıklayarak o günün uçağını yeniden açabilirsiniz.</p>
+    <div class="tablo-kap">
+      <table>
+        <thead>
+          <tr><th>Tarih</th><th>Uçak</th><th class="tur">Tür</th></tr>
+        </thead>
+        <tbody id="gecmis-govde"></tbody>
+      </table>
+    </div>
+    <div class="tablo-alt"><button id="tumunu-goster" type="button" hidden></button></div>
+  </section>
+</main>
+
+<footer class="kap">
+  Uçak her gün Türkiye saatiyle 00:00'da değişir. Görseller Wikipedia / Wikimedia Commons'tan, her birinin kendi lisansı altında gösterilir.
+</footer>
+
+<script>
+/* =====================================================================
+   AYARLAR
+   ---------------------------------------------------------------------
+   BASLANGIC : Geçmiş tablosunun başladığı gün (YYYY-AA-GG).
+               Sitede yayına aldıktan sonra DEĞİŞTİRMEYİN; değiştirirseniz
+               geçmiş yeniden hesaplanır.
+   Yeni uçak eklemek için: UCAKLAR listesinin SONUNA ekleyin ve
+               eklendi: 'YYYY-AA-GG' alanına eklediğiniz günü (veya
+               sonrasını) yazın. Böylece geçmiş tablo bozulmaz.
+               Listeden uçak SİLMEYİN ve sırasını DEĞİŞTİRMEYİN
+               (aynı sebeple). Metinleri düzeltmek serbesttir.
+   wiki      : İngilizce Wikipedia makale başlığı. Görsel buradan alınır;
+               bulunamazsa Wikipedia araması ile en yakın makale denenir.
+   ===================================================================== */
+const BASLANGIC = '2026-12-04';
+const SAAT_FARKI_SAAT = 3;          // Türkiye: UTC+3 (yaz saati uygulaması yok)
+const TABLODA_ILK_GOSTERILEN = 10;  // Tabloda ilk açılışta görünen satır sayısı
+
+const KATEGORI = {
+  donum:   { ad: 'Tarihi dönüm noktası',  sinif: 'k-donum' },
+  populer: { ad: 'Halk arasında popüler', sinif: 'k-populer' },
+  sektor:  { ad: 'Sektörün gözdesi',      sinif: 'k-sektor' }
+};
+
+const UCAKLAR = [
+  { id: 'wright-flyer', ad: 'Wright Flyer', wiki: 'Wright Flyer', kat: 'donum',
+    uretici: 'Orville ve Wilbur Wright', ilk: '17 Aralık 1903', rol: 'Deneysel uçak', uretim: '1',
+    neden: 'Motorlu, kumandalı ve sürekli ilk insanlı uçuşu gerçekleştirdi; havacılığın başlangıç noktası kabul edilir.',
+    bilgi: 'Kuzey Carolina\'da Kitty Hawk yakınlarında Orville Wright\'ın kumandasında havalandı; ilk uçuş yaklaşık 12 saniye sürdü ve 36 metre kadar yol alındı. Aynı günün son uçuşunda Wilbur Wright 59 saniyede yaklaşık 260 metre katetti. Kanatları burarak (wing warping) yatış kontrolü sağlayan özgün bir sistemi vardı.' },
+
+  { id: 'bleriot-xi', ad: 'Blériot XI', wiki: 'Blériot XI', kat: 'donum',
+    uretici: 'Louis Blériot', ilk: '23 Ocak 1909', rol: 'Tek motorlu, tek kanatlı (monoplan) uçak',
+    neden: 'Uçağın denizleri aşabilen gerçek bir ulaşım aracı olabileceğini dünyaya gösterdi.',
+    bilgi: 'Louis Blériot 25 Temmuz 1909\'da bu uçakla Calais\'den Dover\'a yaklaşık 37 dakikada uçarak Manş Denizi\'ni havadan geçen ilk kişi oldu. Bu başarı modele büyük ün kazandırdı ve uçak pek çok ülkeye satıldı; Osmanlı Devleti\'nin ilk askerî uçakları arasında da Blériot modelleri vardı.' },
+
+  { id: 'vecihi-k6', ad: 'Vecihi K-VI', wiki: 'Vecihi K-VI', kat: 'donum',
+    uretici: 'Vecihi Hürkuş', ilk: '28 Ocak 1925', rol: 'Tek motorlu deneme uçağı', uretim: '1',
+    neden: 'Türkiye\'de bir Türk tarafından tasarlanıp üretilerek uçurulan ilk uçak kabul edilir.',
+    bilgi: 'Türk havacılığının öncülerinden Vecihi Hürkuş tarafından İzmir\'de tasarlanıp imal edildi ve yine Hürkuş tarafından uçuruldu. Son derece kısıtlı imkânlarla, büyük ölçüde atölye koşullarında üretilmesiyle Türk havacılık tarihinde özel bir yere sahiptir.' },
+
+  { id: 'spirit-of-st-louis', ad: 'Spirit of St. Louis (Ryan NYP)', wiki: 'Spirit of St. Louis', kat: 'donum',
+    uretici: 'Ryan Airlines', ilk: '28 Nisan 1927', rol: 'Uzun menzilli rekor uçağı', uretim: '1',
+    neden: 'Atlantik\'i tek başına ve aralıksız geçen ilk uçuşu yaptı.',
+    bilgi: 'Charles Lindbergh 20–21 Mayıs 1927\'de bu uçakla New York\'tan Paris\'e yaklaşık 33,5 saatte, tek başına ve hiç inmeden uçtu. Burun kısmına büyük bir yakıt tankı yerleştirildiği için pilotun doğrudan ileri görüşü yoktu; Lindbergh yan pencerelerden ve bir periskopla bakıyordu.' },
+
+  { id: 'ford-trimotor', ad: 'Ford Trimotor', wiki: 'Ford Trimotor', kat: 'donum',
+    uretici: 'Ford Motor Company', ilk: '11 Haziran 1926', rol: 'Yolcu uçağı', uretim: '199',
+    neden: 'Yolcu taşımacılığını güvenilir hale getiren ilk tam metal yolcu uçaklarındandır.',
+    bilgi: 'Oluklu metal kaplaması ve üç motoruyla tanınan, "Tin Goose" lakaplı bir yolcu uçağıdır. Otomobil devi Ford\'un ürettiği bu uçak, 1920\'lerin sonunda ABD\'de düzenli yolcu taşımacılığının yaygınlaşmasında önemli rol oynadı.' },
+
+  { id: 'dc-3', ad: 'Douglas DC-3', wiki: 'Douglas DC-3', kat: 'donum',
+    uretici: 'Douglas Aircraft Company', ilk: '17 Aralık 1935', rol: 'Yolcu ve nakliye uçağı', uretim: '16.000+ (C-47 ve lisanslı türevleri dahil)',
+    neden: 'Havayollarının yalnızca yolcu taşıyarak kâr edebildiği ilk uçak olarak anılır.',
+    bilgi: 'Hızı, menzili ve ekonomisiyle 1930\'larda yolcu taşımacılığında devrim yaptı. Askerî versiyonu C-47 Dakota, İkinci Dünya Savaşı\'nın lojistik bel kemiği oldu. Türkiye\'de Devlet Hava Yolları ve ardından THY filosunda da uzun yıllar uçtu; bazı örnekleri hâlâ havalanıyor.' },
+
+  { id: 'spitfire', ad: 'Supermarine Spitfire', wiki: 'Supermarine Spitfire', kat: 'donum',
+    uretici: 'Supermarine', ilk: '5 Mart 1936', rol: 'Avcı uçağı', uretim: '20.000+',
+    neden: 'İkinci Dünya Savaşı\'nın simge uçağı ve aerodinamik zarafetin klasik örneği.',
+    bilgi: 'R. J. Mitchell\'in ekibince tasarlanan, eliptik kanatlarıyla tanınan İngiliz avcı uçağıdır. 1940\'taki Britanya Muharebesi\'nde Hawker Hurricane ile birlikte Kraliyet Hava Kuvvetleri\'nin ana savunma gücünü oluşturdu ve savaş boyunca sürekli geliştirildi.' },
+
+  { id: 'he-178', ad: 'Heinkel He 178', wiki: 'Heinkel He 178', kat: 'donum',
+    uretici: 'Heinkel', ilk: '27 Ağustos 1939', rol: 'Deneysel jet uçağı', uretim: '1',
+    neden: 'Turbojet motorla uçan ilk uçak: jet çağının başlangıcı.',
+    bilgi: 'Hans von Ohain\'in geliştirdiği HeS 3 turbojet motoruyla uçtu; kumandada Erich Warsitz vardı. Uçuş, İkinci Dünya Savaşı\'nın başlamasından yalnızca birkaç gün önce gerçekleşti. Orijinal uçak savaş sırasında yok oldu; bugün yalnızca replikaları görülebilir.' },
+
+  { id: 'p-51', ad: 'North American P-51 Mustang', wiki: 'North American P-51 Mustang', kat: 'donum',
+    uretici: 'North American Aviation', ilk: '26 Ekim 1940', rol: 'Avcı / eskort uçağı', uretim: '15.000+',
+    neden: 'Uzun menzilli eskort avcısı kavramını belirleyerek savaştaki hava üstünlüğüne doğrudan etki etti.',
+    bilgi: 'Rolls-Royce Merlin motoruyla donatıldıktan sonra yüksek irtifada üstün performansa ve çok uzun menzile kavuştu. Bu sayede Müttefik bombardıman uçaklarına Almanya içlerine kadar refakat edebildi. Bugün hava gösterilerinin ve yarışlarının en sevilen tarihi uçaklarındandır.' },
+
+  { id: 'me-262', ad: 'Messerschmitt Me 262', wiki: 'Messerschmitt Me 262', kat: 'donum',
+    uretici: 'Messerschmitt', ilk: '18 Nisan 1941 (jet motoruyla: 18 Temmuz 1942)', rol: 'Jet avcı uçağı', uretim: '≈1.400',
+    neden: 'Hizmete giren ilk jet avcı uçağıdır.',
+    bilgi: 'İlk uçuşlarını burnundaki pistonlu motorla yaptı, çünkü jet motorları henüz hazır değildi. 1944\'te hizmete girdiğinde dönemin pistonlu avcılarından belirgin şekilde hızlıydı; ancak jet motorlarının çok kısa ömrü ve yakıt sıkıntısı etkisini sınırladı.' },
+
+  { id: 'constellation', ad: 'Lockheed Constellation', wiki: 'Lockheed Constellation', kat: 'donum',
+    uretici: 'Lockheed', ilk: '9 Ocak 1943', rol: 'Yolcu uçağı', uretim: '856',
+    neden: 'Pistonlu yolcu uçaklarının zirvesi; jet çağından önce okyanus aşırı seyahati yaygınlaştırdı.',
+    bilgi: 'Yunus biçimli gövdesi ve üç dikey kuyruk yüzeyiyle hemen tanınır. Basınçlı kabini sayesinde kötü havanın üzerinden uçabiliyordu; TWA ve Pan Am gibi havayollarıyla kıtalararası yolculuğun lüks yüzü oldu.' },
+
+  { id: 'bell-x-1', ad: 'Bell X-1', wiki: 'Bell X-1', kat: 'donum',
+    uretici: 'Bell Aircraft', ilk: '19 Ocak 1946 (süzülme uçuşu)', rol: 'Roket motorlu deneysel uçak', uretim: '3 (ilk seri)',
+    neden: 'Ses hızını kontrollü bir yatay uçuşta aşan ilk uçaktır.',
+    bilgi: '14 Ekim 1947\'de Chuck Yeager\'ın kumandasında ses hızını aştı (yaklaşık Mach 1,06). Bir B-29 bombardıman uçağının gövdesinden havada bırakılarak uçuşa başlıyordu. Gövde biçimi, ses üstü hızda kararlı uçtuğu bilinen 12,7 mm makineli tüfek mermisinden esinlenmiştir.' },
+
+  { id: 'an-2', ad: 'Antonov An-2', wiki: 'Antonov An-2', kat: 'sektor',
+    uretici: 'Antonov (ve Polonya\'da PZL Mielec)', ilk: '31 Ağustos 1947', rol: 'Çok amaçlı hafif nakliye uçağı', uretim: '18.000+',
+    neden: 'Tarihin en çok üretilen çift kanatlı uçağı olarak bilinir.',
+    bilgi: 'Çift kanatlı yapısı ve çok düşük hızlarda bile kontrol edilebilmesiyle ünlüdür; kısa ve hazırlıksız pistlere inebilir. Tarım ilaçlamasından paraşüt atlayışına, posta taşımacılığından yolcu taşımaya kadar sayısız işte kullanıldı.' },
+
+  { id: 'comet', ad: 'de Havilland Comet', wiki: 'de Havilland Comet', kat: 'donum',
+    uretici: 'de Havilland', ilk: '27 Temmuz 1949', rol: 'Jet yolcu uçağı', uretim: '114',
+    neden: 'Dünyanın ilk ticari jet yolcu uçağıdır.',
+    bilgi: '1952\'de BOAC ile hizmete girerek yolculuk sürelerini büyük ölçüde kısalttı. 1954\'teki iki kaza, kabin basınçlanmasının yol açtığı metal yorgunluğu sorununu ortaya çıkardı; yapılan kapsamlı araştırmalar sonraki tüm uçak tasarımlarını kalıcı biçimde etkiledi. Geliştirilmiş Comet 4, 1958\'de transatlantik jet seferlerine başladı.' },
+
+  { id: 'viscount', ad: 'Vickers Viscount', wiki: 'Vickers Viscount', kat: 'donum',
+    uretici: 'Vickers-Armstrongs', ilk: '16 Temmuz 1948', rol: 'Turboprop yolcu uçağı', uretim: '445',
+    neden: 'Hizmete giren ilk turboprop yolcu uçağıdır.',
+    bilgi: 'Rolls-Royce Dart turboprop motorlarıyla pistonlu rakiplerinden daha sessiz ve titreşimsiz bir yolculuk sunuyordu; büyük oval pencereleri de dikkat çekiciydi. Dünyanın pek çok havayolunda kullanıldı; THY de 1950\'lerin sonunda Viscount işletti.' },
+
+  { id: 'b-52', ad: 'Boeing B-52 Stratofortress', wiki: 'Boeing B-52 Stratofortress', kat: 'populer',
+    uretici: 'Boeing', ilk: '15 Nisan 1952', rol: 'Stratejik bombardıman uçağı', uretim: '744',
+    neden: 'Hizmet ömrü bir asra yaklaşabilecek nadir askerî uçaklardandır.',
+    bilgi: 'Sekiz jet motorlu bu dev bombardıman uçağı 1955\'ten beri ABD Hava Kuvvetleri\'nde görev yapıyor. Yeni motorlarla modernize edilerek 2050\'lere kadar uçması planlanıyor; aynı ailenin birkaç kuşağının bu uçağı uçurduğu örnekler bulunuyor.' },
+
+  { id: 'c-130', ad: 'Lockheed C-130 Hercules', wiki: 'Lockheed C-130 Hercules', kat: 'sektor',
+    uretici: 'Lockheed (bugün Lockheed Martin)', ilk: '23 Ağustos 1954', rol: 'Taktik nakliye uçağı', uretim: '2.500+',
+    neden: 'Askerî uçaklar arasında en uzun süre kesintisiz üretilenlerden biridir.',
+    bilgi: 'Dört turboprop motoru ve arka rampasıyla kısa ve bakımsız pistlerden yük, araç ve personel taşıyabilir. Dünyada 70\'i aşkın ülkede kullanıldı; Türk Hava Kuvvetleri envanterinde de yer alır. İnsani yardımdan yangın söndürmeye kadar çok farklı görevlerde uçar.' },
+
+  { id: 'cessna-172', ad: 'Cessna 172 Skyhawk', wiki: 'Cessna 172', kat: 'sektor',
+    uretici: 'Cessna', ilk: '12 Haziran 1955', rol: 'Hafif genel havacılık uçağı', uretim: '44.000+',
+    neden: 'Tarihin en çok üretilen uçağıdır.',
+    bilgi: 'Dört kişilik, yüksek kanatlı bu küçük uçak, dünyadaki uçuş okullarının standart eğitim uçağıdır. Çok sayıda pilot ilk uçuş derslerini bir 172\'de aldı. 1955\'ten bu yana aralıklarla üretilmeye devam ediyor.' },
+
+  { id: 'b-707', ad: 'Boeing 707', wiki: 'Boeing 707', kat: 'donum',
+    uretici: 'Boeing', ilk: '20 Aralık 1957', rol: 'Jet yolcu uçağı', uretim: '1.000+ (720 türeviyle)',
+    neden: 'Jet yolculuğunu yaygınlaştıran ve ticari başarıya ulaştıran ilk uçaktır.',
+    bilgi: 'Pan Am\'in 1958\'de başlattığı transatlantik seferlerle jet çağını gerçek anlamda başlattı. Geriye açılı kanatları ve kanat altına asılı motorları, sonraki yolcu jetlerinin standart düzeni oldu. ABD Başkanlık uçağı olarak da kullanıldı.' },
+
+  { id: 'mig-21', ad: 'Mikoyan-Gurevich MiG-21', wiki: 'Mikoyan-Gurevich MiG-21', kat: 'donum',
+    uretici: 'Mikoyan-Gurevich', ilk: '1955 (prototip)', rol: 'Süpersonik avcı / önleme uçağı', uretim: '11.000+',
+    neden: 'Tarihin en çok üretilen süpersonik jet uçağıdır.',
+    bilgi: 'Delta kanatlı, hafif ve basit yapılı bu Sovyet avcısı 60\'ı aşkın ülkenin hava kuvvetlerinde kullanıldı. Ucuzluğu ve bakım kolaylığı sayesinde bazı ülkelerde 2020\'lerde bile hizmetteydi.' },
+
+  { id: 'x-15', ad: 'North American X-15', wiki: 'North American X-15', kat: 'donum',
+    uretici: 'North American Aviation', ilk: '8 Haziran 1959', rol: 'Hipersonik roket uçağı', uretim: '3',
+    neden: 'İnsanlı ve motorlu bir uçakla ulaşılan hız rekoru hâlâ ona aittir.',
+    bilgi: 'B-52\'nin kanadı altından bırakılıp roket motoruyla tırmanan X-15, 1967\'de saatte yaklaşık 7.270 km (Mach 6,7) hıza ulaştı. Bazı uçuşlarında 100 km\'yi aşarak uzayın sınırına çıktı. Neil Armstrong da X-15 pilotlarından biriydi.' },
+
+  { id: 'sr-71', ad: 'Lockheed SR-71 Blackbird', wiki: 'Lockheed SR-71 Blackbird', kat: 'populer',
+    uretici: 'Lockheed (Skunk Works)', ilk: '22 Aralık 1964', rol: 'Stratejik keşif uçağı', uretim: '32',
+    neden: 'Jet motorlu insanlı uçaklar arasında 1976\'dan beri kırılamayan hız rekorunu (≈3.530 km/sa) elinde tutar.',
+    bilgi: 'Kelly Johnson önderliğinde Skunk Works\'te geliştirildi. Sürtünmeden doğan yüksek ısıya dayanmak için gövdesi büyük ölçüde titanyumdan yapıldı. Yerde yakıt sızdırması meşhurdur: paneller, uçuşta ısınıp genleşince sızdırmazlık sağlanacak şekilde tasarlanmıştı.' },
+
+  { id: 'king-air', ad: 'Beechcraft King Air', wiki: 'Beechcraft King Air', kat: 'sektor',
+    uretici: 'Beechcraft (bugün Textron Aviation)', ilk: '1963', rol: 'Turboprop iş ve genel maksat uçağı', uretim: '7.000+',
+    neden: 'Tarihin en çok satan turboprop iş uçağı ailesidir.',
+    bilgi: 'Halk arasında pek tanınmasa da iş uçuşları, hava ambulansı, seyrüsefer cihazı kalibrasyonu ve askerî eğitim gibi alanlarda dünyanın her yerinde görülür. Kısa pistlerden çalışabilmesi ve güvenilirliğiyle 60 yılı aşkın süredir üretimde.' },
+
+  { id: 'twin-otter', ad: 'DHC-6 Twin Otter', wiki: 'de Havilland Canada DHC-6 Twin Otter', kat: 'sektor',
+    uretici: 'de Havilland Canada (sonra Viking Air)', ilk: '20 Mayıs 1965', rol: 'STOL bölgesel / genel maksat uçağı', uretim: '≈1.000',
+    neden: 'Uzak ve zorlu bölgelerde ulaşımın bel kemiğidir.',
+    bilgi: 'Çok kısa pistlerden kalkıp inebilen (STOL) çift turboproplu bu uçak; tekerlek, kayak veya şamandırayla donatılabilir. Maldivler\'in deniz uçaklarından Antarktika araştırma istasyonlarına, Nepal\'in dağ havalimanlarına kadar zorlu koşulların vazgeçilmezidir.' },
+
+  { id: 'b-737', ad: 'Boeing 737', wiki: 'Boeing 737', kat: 'populer',
+    uretici: 'Boeing', ilk: '9 Nisan 1967', rol: 'Dar gövdeli jet yolcu uçağı', uretim: '12.000+ teslimat',
+    neden: 'Dünyada en çok teslim edilen jet yolcu uçağı ailelerinden biridir.',
+    bilgi: 'Kısa ve orta menzilli hatlar için tasarlanan 737, dört ana nesil boyunca (Original, Classic, Next Generation, MAX) sürekli geliştirildi. 2018 ve 2019\'daki iki MAX kazası uçağın yaklaşık 20 ay uçuştan men edilmesine yol açtı. Türkiye\'de THY, AJet ve SunExpress filolarında yaygındır.' },
+
+  { id: 'harrier', ad: 'Hawker Siddeley Harrier', wiki: 'Hawker Siddeley Harrier', kat: 'donum',
+    uretici: 'Hawker Siddeley', ilk: '28 Aralık 1967', rol: 'Dikey/kısa kalkışlı (V/STOL) taarruz uçağı',
+    neden: 'Dikey kalkış yapabilen ilk başarılı operasyonel savaş uçağıdır.',
+    bilgi: 'Rolls-Royce Pegasus motorunun yönlendirilebilir dört lülesi sayesinde dikey kalkabilir, havada asılı kalabilir ve hatta yavaşça geri geri gidebilir. Deniz versiyonu Sea Harrier, 1982 Falkland Savaşı\'nda öne çıktı.' },
+
+  { id: 'b-747', ad: 'Boeing 747', wiki: 'Boeing 747', kat: 'populer',
+    uretici: 'Boeing', ilk: '9 Şubat 1969', rol: 'Geniş gövdeli jet yolcu / kargo uçağı', uretim: '1.574',
+    neden: 'Geniş gövdeli ilk yolcu uçağı; uzun mesafe seyahatini kitlelere açtı.',
+    bilgi: 'Üst güvertesinin oluşturduğu "kambur" profiliyle tanınan "Jumbo Jet", 1970\'te Pan Am ile hizmete girdi. Koltuk başı maliyeti düşürerek uzun mesafe uçuşlarını ucuzlattı. Üretimi 2023\'te sona erdi; kargo versiyonları hâlâ yoğun olarak kullanılıyor.' },
+
+  { id: 'concorde', ad: 'Concorde', wiki: 'Concorde', kat: 'populer',
+    uretici: 'Aérospatiale / British Aircraft Corporation', ilk: '2 Mart 1969', rol: 'Süpersonik yolcu uçağı', uretim: '20',
+    neden: 'Tarifeli seferlerde uçmuş iki süpersonik yolcu uçağından biri; bugün hâlâ bir mühendislik ikonu.',
+    bilgi: 'Ses hızının iki katını aşan (Mach 2,04) seyir hızıyla Londra/Paris–New York arasını yaklaşık 3,5 saatte uçuyordu. British Airways ve Air France tarafından 1976–2003 arasında işletildi. 2000\'deki Air France 4590 kazası ve yüksek işletme maliyetleri emekliliğini hızlandırdı.' },
+
+  { id: 'tu-144', ad: 'Tupolev Tu-144', wiki: 'Tupolev Tu-144', kat: 'donum',
+    uretici: 'Tupolev', ilk: '31 Aralık 1968', rol: 'Süpersonik yolcu uçağı', uretim: '16',
+    neden: 'Uçan ilk süpersonik yolcu uçağıdır.',
+    bilgi: 'Concorde\'dan iki ay önce havalandı. 1973 Paris Hava Fuarı\'ndaki kazası programı derinden sarstı; yolcu seferleri 1977–1978\'de kısa bir süre yapılabildi. 1990\'larda NASA ile ortak süpersonik araştırma uçuşlarında da kullanıldı.' },
+
+  { id: 'a300', ad: 'Airbus A300', wiki: 'Airbus A300', kat: 'donum',
+    uretici: 'Airbus', ilk: '28 Ekim 1972', rol: 'Geniş gövdeli jet yolcu uçağı', uretim: '561',
+    neden: 'Dünyanın ilk çift motorlu geniş gövdeli yolcu uçağı ve Airbus\'ın doğuşu.',
+    bilgi: 'Avrupa ülkelerinin ortak girişimi Airbus\'ın ilk uçağıdır. Geniş gövdeli bir uçağın iki motorla verimli işletilebileceğini kanıtladı. Yolcu versiyonları büyük ölçüde emekli olsa da kargo versiyonları FedEx ve UPS gibi şirketlerde uçmaya devam ediyor.' },
+
+  { id: 'f-16', ad: 'F-16 Fighting Falcon', wiki: 'General Dynamics F-16 Fighting Falcon', kat: 'populer',
+    uretici: 'General Dynamics (bugün Lockheed Martin)', ilk: '20 Ocak 1974', rol: 'Çok rollü avcı uçağı', uretim: '4.600+',
+    neden: 'Tarihin en yaygın kullanılan çok rollü savaş uçaklarındandır.',
+    bilgi: 'Elektronik uçuş kontrol (fly-by-wire) sistemi, yan kumanda kolu ve tek parça kabarcık kanopisiyle döneminin öncüsüydü. Türkiye\'de TUSAŞ tarafından lisansla üretildi ve uzun yıllardır Türk Hava Kuvvetleri\'nin ana muharip uçağıdır.' },
+
+  { id: 'f-117', ad: 'Lockheed F-117 Nighthawk', wiki: 'Lockheed F-117 Nighthawk', kat: 'donum',
+    uretici: 'Lockheed (Skunk Works)', ilk: '18 Haziran 1981', rol: 'Hayalet (stealth) taarruz uçağı', uretim: '64',
+    neden: 'Radarda görünmezlik (stealth) için tasarlanan ilk operasyonel uçaktır.',
+    bilgi: 'Radar dalgalarını farklı yönlere saçan köşeli, düz yüzeyli (fasetli) bir tasarıma sahiptir; varlığı 1988\'e kadar gizli tutuldu. 1991 Körfez Savaşı\'nda öne çıktı. 2008\'de resmen emekliye ayrıldı, ancak bazı örneklerin test ve eğitim amacıyla uçmaya devam ettiği biliniyor.' },
+
+  { id: 'caravan', ad: 'Cessna 208 Caravan', wiki: 'Cessna 208 Caravan', kat: 'sektor',
+    uretici: 'Cessna (Textron Aviation)', ilk: '9 Aralık 1982', rol: 'Tek motorlu turboprop nakliye uçağı', uretim: '2.500+',
+    neden: 'Halkın pek tanımadığı ama küçük kargo ve bölgesel taşımacılığın en çalışkan uçaklarından biri.',
+    bilgi: 'FedEx gibi kargo şirketlerinin küçük şehirlere ulaşan besleyici hatlarının vazgeçilmezidir. Şamandıralı versiyonu turistik deniz uçağı hizmetlerinde, diğerleri paraşüt atlayışı ve bölgesel yolcu taşımacılığında yaygın olarak kullanılır.' },
+
+  { id: 'b-767', ad: 'Boeing 767', wiki: 'Boeing 767', kat: 'sektor',
+    uretici: 'Boeing', ilk: '26 Eylül 1981', rol: 'Geniş gövdeli yolcu / kargo / tanker uçağı', uretim: '1.300+',
+    neden: 'Çift motorlu uçaklarla okyanus aşırı uçuşların kapısını açtı.',
+    bilgi: 'Çift motorlu bir uçağın okyanus üzerinde uzun süre uçabilmesini sağlayan ETOPS kurallarının yaygınlaşmasında öncü rol oynadı. Bugün yolcu hatlarından çok kargo şirketlerinde (FedEx, UPS, Amazon Air) ve KC-46 tanker uçağı olarak kullanılıyor.' },
+
+  { id: 'b-757', ad: 'Boeing 757', wiki: 'Boeing 757', kat: 'sektor',
+    uretici: 'Boeing', ilk: '19 Şubat 1982', rol: 'Dar gövdeli jet yolcu / kargo uçağı', uretim: '1.050',
+    neden: 'Yerine tam karşılık bulunamamış, sektörde hâlâ aranan bir model.',
+    bilgi: 'Yüksek motor gücü sayesinde kısa pistlerden ve sıcak, yüksek rakımlı havalimanlarından rahatça kalkabilmesiyle bilinir. Üretimi 2004\'te sona erse de bu performansın yerini tam dolduran bir uçak çıkmadığı için hâlâ kargo ve bazı yolcu hatlarında uçuyor.' },
+
+  { id: 'voyager', ad: 'Rutan Voyager', wiki: 'Rutan Model 76 Voyager', kat: 'donum',
+    uretici: 'Rutan Aircraft Factory (Burt Rutan)', ilk: '22 Haziran 1984', rol: 'Rekor uçağı', uretim: '1',
+    neden: 'Dünyanın çevresini yakıt ikmali yapmadan ve inmeden dolaşan ilk uçak.',
+    bilgi: 'Dick Rutan ve Jeana Yeager, 14–23 Aralık 1986\'da bu uçakla dünyanın çevresini hiç inmeden ve havada yakıt ikmali yapmadan dolaştı. Yaklaşık 9 gün süren uçuşta 40.000 km\'yi aştılar. Kalkışta ağırlığının büyük bölümü yakıttan oluşan uçak bugün Smithsonian\'da sergileniyor.' },
+
+  { id: 'a320', ad: 'Airbus A320 ailesi', wiki: 'Airbus A320 family', kat: 'populer',
+    uretici: 'Airbus', ilk: '22 Şubat 1987', rol: 'Dar gövdeli jet yolcu uçağı', uretim: '12.000+ teslimat',
+    neden: 'Dijital fly-by-wire ve yan kumanda kolu (sidestick) kullanan ilk yolcu uçağıdır.',
+    bilgi: 'A318, A319, A320 ve A321\'den oluşan aile, yeni motorlu "neo" sürümleriyle en çok sipariş alan yolcu uçaklarındandır. Türkiye\'de Pegasus filosunun temelini oluşturur; THY de yoğun şekilde kullanır.' },
+
+  { id: 'atr-72', ad: 'ATR 72', wiki: 'ATR 72', kat: 'sektor',
+    uretici: 'ATR (Airbus ve Leonardo ortaklığı)', ilk: '27 Ekim 1988', rol: 'Bölgesel turboprop yolcu uçağı', uretim: '1.000+',
+    neden: 'Bölgesel turboprop pazarının uzun süredir lideri; yolcuların çoğu adını bilmeden içinde uçmuştur.',
+    bilgi: 'Yaklaşık 70 koltuklu bu turboprop, kısa bölgesel hatlarda jetlere göre çok daha az yakıt harcar. Ada hatlarından küçük şehir bağlantılarına kadar dünyanın dört bir yanında uçar.' },
+
+  { id: 'an-225', ad: 'Antonov An-225 Mriya', wiki: 'Antonov An-225 Mriya', kat: 'populer',
+    uretici: 'Antonov', ilk: '21 Aralık 1988', rol: 'Ağır nakliye uçağı', uretim: '1',
+    neden: 'Şimdiye kadar uçmuş en ağır uçaktır.',
+    bilgi: 'Sovyet uzay mekiği Buran\'ı sırtında taşımak için geliştirilen altı motorlu dev, yaklaşık 640 tonluk azami kalkış ağırlığına sahipti. Sonraki yıllarda rekor boyutlarda ticari yükler taşıdı. Şubat 2022\'de Kiev yakınlarındaki Hostomel Havalimanı\'nda Rus saldırısı sırasında yok edildi.' },
+
+  { id: 'b-2', ad: 'Northrop B-2 Spirit', wiki: 'Northrop B-2 Spirit', kat: 'populer',
+    uretici: 'Northrop (bugün Northrop Grumman)', ilk: '17 Temmuz 1989', rol: 'Hayalet stratejik bombardıman uçağı', uretim: '21',
+    neden: 'Tarihin en pahalı uçağı olarak anılır.',
+    bilgi: 'Kuyruğu olmayan "uçan kanat" tasarımı ve radar emici yüzeyleriyle radarda son derece küçük görünür. ABD\'den kalkıp havada yakıt ikmaliyle dünyanın neredeyse her noktasına görev yapabilir. Program maliyetiyle birlikte tanesinin maliyeti 2 milyar doları aşar.' },
+
+  { id: 'pc-12', ad: 'Pilatus PC-12', wiki: 'Pilatus PC-12', kat: 'sektor',
+    uretici: 'Pilatus Aircraft (İsviçre)', ilk: '31 Mayıs 1991', rol: 'Tek motorlu turboprop çok amaçlı uçak', uretim: '1.800+',
+    neden: 'Tek motorlu turboprop iş uçakları sınıfının en başarılılarındandır.',
+    bilgi: 'Tek motorlu olmasına rağmen geniş kabini ve kısa pist performansıyla iş uçuşlarından hava ambulansına kadar pek çok işi yapabilir. Avustralya\'nın ünlü "Uçan Doktorlar" servisinin (Royal Flying Doctor Service) filosunun önemli parçasıdır.' },
+
+  { id: 'crj', ad: 'Bombardier CRJ', wiki: 'Bombardier CRJ100/200', kat: 'sektor',
+    uretici: 'Canadair / Bombardier', ilk: '10 Mayıs 1991', rol: 'Bölgesel jet yolcu uçağı', uretim: '≈1.900 (tüm CRJ ailesi)',
+    neden: 'Bölgesel jet çağını başlatan uçaktır.',
+    bilgi: '50 koltuklu CRJ100/200 ile başlayan aile, büyük havayollarına yolcu taşıyan küçük "bölgesel jet" iş modelini yaygınlaştırdı ve özellikle ABD\'de bölgesel havayollarının bel kemiği oldu. Program 2020\'de Mitsubishi\'ye satıldı ve üretim sona erdi.' },
+
+  { id: 'at-802', ad: 'Air Tractor AT-802', wiki: 'Air Tractor AT-802', kat: 'sektor',
+    uretici: 'Air Tractor (ABD)', ilk: '1990', rol: 'Tarım ilaçlama ve yangın söndürme uçağı',
+    neden: 'Halkın çoğu yalnızca yangın haberlerinde görür; tarım ve yangın havacılığının çalışkan gözdesidir.',
+    bilgi: 'Tek motorlu bu güçlü turboprop uçak tarım ilaçlamasında ve havadan yangın söndürmede kullanılır. Şamandıralı "Fire Boss" versiyonu göl ve deniz yüzeyinden su alabilir. Avrupa ve Akdeniz ülkelerinde orman yangınlarıyla mücadelede yaygındır.' },
+
+  { id: 'b-777', ad: 'Boeing 777', wiki: 'Boeing 777', kat: 'populer',
+    uretici: 'Boeing', ilk: '12 Haziran 1994', rol: 'Geniş gövdeli uzun menzilli jet yolcu uçağı', uretim: '1.600+',
+    neden: 'Dünyanın en büyük çift motorlu jet yolcu uçağı ailesidir.',
+    bilgi: 'Tamamen bilgisayar ortamında tasarlanan ilk yolcu uçağıdır. Dev GE90 motorları uzun yıllar dünyanın en güçlü jet motorları oldu. THY\'nin uzun menzilli filosunda ve kargo şirketlerinde yaygındır; 777X ile yeni bir nesle geçiyor.' },
+
+  { id: 'cl-415', ad: 'Canadair CL-415', wiki: 'Canadair CL-415', kat: 'sektor',
+    uretici: 'Canadair / Bombardier', ilk: '6 Aralık 1993', rol: 'Amfibi yangın söndürme uçağı', uretim: '95',
+    neden: 'Yangın söndürme için özel olarak tasarlanmış en tanınmış amfibi uçaktır.',
+    bilgi: 'Göl ya da deniz yüzeyinde durmadan kayarak yaklaşık 12 saniyede 6.000 litreyi aşkın su alabilir ve bunu yangın bölgesine tekrar tekrar taşıyabilir. Akdeniz ülkelerinin orman yangınlarıyla mücadelesinin simgesi haline geldi. Tasarım, De Havilland Canada tarafından DHC-515 adıyla yeniden üretime alınıyor.' },
+
+  { id: 'dash-8', ad: 'De Havilland Canada Dash 8', wiki: 'De Havilland Canada Dash 8', kat: 'sektor',
+    uretici: 'de Havilland Canada / Bombardier', ilk: '20 Haziran 1983', rol: 'Bölgesel turboprop yolcu uçağı', uretim: '1.000+',
+    neden: 'Hızlı turboprop sınıfının temsilcisi ve ATR 72\'nin başlıca rakibi.',
+    bilgi: 'En büyük versiyonu Q400, turboprop olmasına rağmen jetlere yakın hızıyla öne çıkar. Kanada, İskandinavya ve Japonya gibi ülkelerde bölgesel hatlarda yaygındır; yangın söndürme ve deniz karakol versiyonları da vardır.' },
+
+  { id: 'sr22', ad: 'Cirrus SR22', wiki: 'Cirrus SR22', kat: 'sektor',
+    uretici: 'Cirrus Aircraft', ilk: '2001 (hizmete giriş)', rol: 'Piston motorlu hafif uçak',
+    neden: 'Uzun yıllardır en çok satan piston motorlu genel havacılık uçağı olarak anılır.',
+    bilgi: 'Kompozit gövdesi ve cam kokpitiyle küçük uçak dünyasını modernleştirdi. Acil durumda uçağın tamamını paraşütle yere indiren CAPS sistemi standart olarak bulunur ve pek çok hayat kurtarmıştır.' },
+
+  { id: 'e-jet', ad: 'Embraer E-Jet ailesi', wiki: 'Embraer E-Jet family', kat: 'sektor',
+    uretici: 'Embraer (Brezilya)', ilk: '19 Şubat 2002', rol: 'Bölgesel / küçük ana hat jet yolcu uçağı', uretim: '1.500+',
+    neden: 'Bölgesel jetler ile ana hat jetleri arasındaki boşluğu dolduran pazarın lideri.',
+    bilgi: '70–120 koltuk aralığındaki E170, E175, E190 ve E195 modellerinden oluşur. 2+2 koltuk düzeni sayesinde orta koltuk yoktur, bu da yolcu konforunu artırır. Yeni nesil E2 versiyonları daha sessiz ve verimlidir.' },
+
+  { id: 'beluga', ad: 'Airbus Beluga', wiki: 'Airbus Beluga', kat: 'sektor',
+    uretici: 'Airbus', ilk: '13 Eylül 1994', rol: 'Çok büyük hacimli kargo uçağı', uretim: '5 (+6 BelugaXL)',
+    neden: 'Airbus\'ın fabrikaları arasında köprü kuran "uçan taşıma bandı".',
+    bilgi: 'Airbus\'ın Avrupa\'daki fabrikaları arasında kanat ve gövde parçalarını taşımak için A300 tabanlı olarak geliştirildi; adını beyaz balinaya benzeyen görünümünden alır. A330 tabanlı halefi BelugaXL\'in burnuna gülümseyen bir balina yüzü boyandı.' },
+
+  { id: 'a380', ad: 'Airbus A380', wiki: 'Airbus A380', kat: 'populer',
+    uretici: 'Airbus', ilk: '27 Nisan 2005', rol: 'Çift katlı geniş gövdeli jet yolcu uçağı', uretim: '251',
+    neden: 'Dünyanın en büyük yolcu uçağıdır.',
+    bilgi: 'Boydan boya iki güvertesiyle tipik düzenlerde 500\'ü aşkın yolcu taşıyabilir. İlk ticari uçuşunu 2007\'de Singapore Airlines ile yaptı; en büyük işletmecisi Emirates\'tir. Dört motorlu dev uçaklara talebin azalması nedeniyle üretimi 2021\'de sona erdi.' },
+
+  { id: 'f-35', ad: 'Lockheed Martin F-35 Lightning II', wiki: 'Lockheed Martin F-35 Lightning II', kat: 'populer',
+    uretici: 'Lockheed Martin', ilk: '15 Aralık 2006', rol: '5. nesil çok rollü hayalet avcı', uretim: '1.000+',
+    neden: 'Tarihin en pahalı silah programı; Batı\'nın standart 5. nesil savaş uçağı.',
+    bilgi: 'Konvansiyonel (F-35A), kısa kalkış-dikey inişli (F-35B) ve uçak gemisi (F-35C) olmak üzere üç versiyonu vardır. Gelişmiş sensör füzyonuyla pilota savaş alanının bütünleşik bir görüntüsünü sunar. Türkiye programın ortaklarındandı; 2019\'da S-400 alımı nedeniyle programdan çıkarıldı.' },
+
+  { id: 'b-787', ad: 'Boeing 787 Dreamliner', wiki: 'Boeing 787 Dreamliner', kat: 'populer',
+    uretici: 'Boeing', ilk: '15 Aralık 2009', rol: 'Geniş gövdeli uzun menzilli jet yolcu uçağı', uretim: '1.000+',
+    neden: 'Kompozit yapılı geniş gövdeli yolcu uçaklarının öncüsüdür.',
+    bilgi: 'Gövde ve kanatlarında büyük ölçüde karbon fiber kompozit kullanılır; bu sayede kabin daha nemli tutulabilir ve daha düşük bir kabin irtifasına basınçlandırılabilir. Elektronik olarak karartılabilen büyük pencereleri de dikkat çeker. THY dahil pek çok havayolunun uzun menzilli filosunda yer alır.' },
+
+  { id: 'phenom-300', ad: 'Embraer Phenom 300', wiki: 'Embraer Phenom 300', kat: 'sektor',
+    uretici: 'Embraer', ilk: '29 Nisan 2008', rol: 'Hafif iş jeti',
+    neden: 'On yılı aşkın süredir dünyada en çok teslim edilen hafif iş jetidir.',
+    bilgi: 'Tek pilotla uçurulabilen bu küçük iş jeti; hız, menzil ve kabin konforunu dengeli biçimde birleştirmesiyle tanınır. Charter ve hisseli uçak sahipliği (fractional ownership) şirketlerinin gözdesidir.' },
+
+  { id: 'g650', ad: 'Gulfstream G650', wiki: 'Gulfstream G650', kat: 'sektor',
+    uretici: 'Gulfstream Aerospace', ilk: '25 Kasım 2009', rol: 'Ultra uzun menzilli iş jeti',
+    neden: 'Uzun menzilli lüks iş jeti pazarının referans modeli.',
+    bilgi: 'Mach 0,925 azami hızıyla piyasaya çıktığında en hızlı sivil uçaklar arasındaydı. 12.000 km\'yi aşan menziliyle New York–Tokyo gibi rotaları aktarmasız uçabilir. Büyük şirketlerin ve varlıklı yolcuların tercih ettiği iş jetlerinin simgesidir.' },
+
+  { id: 'a350', ad: 'Airbus A350', wiki: 'Airbus A350', kat: 'populer',
+    uretici: 'Airbus', ilk: '14 Haziran 2013', rol: 'Geniş gövdeli uzun menzilli jet yolcu uçağı', uretim: '600+',
+    neden: 'Uzun menzilli verimlilikte yeni standart; Airbus\'ın 787\'ye cevabı.',
+    bilgi: 'Gövdesi ve kanatları büyük ölçüde karbon fiber kompozitten üretildi. Uzun menzilli A350-900ULR versiyonu Singapur–New York gibi dünyanın en uzun aktarmasız seferlerinde kullanılıyor; Qantas\'ın Sidney–Londra direkt uçuşları için de özel bir A350-1000 versiyonu geliştirildi.' },
+
+  { id: 'a220', ad: 'Airbus A220', wiki: 'Airbus A220', kat: 'sektor',
+    uretici: 'Bombardier olarak başladı, bugün Airbus', ilk: '16 Eylül 2013', rol: 'Dar gövdeli jet yolcu uçağı (100–150 koltuk)', uretim: '400+',
+    neden: '100–150 koltuk segmentini sıfırdan tasarlanmış bir uçakla yeniden canlandırdı.',
+    bilgi: 'Bombardier tarafından CSeries adıyla geliştirildi; 2018\'de Airbus programın kontrolünü alarak adını A220 olarak değiştirdi. Sınıfının en sessiz ve en yakıt verimli uçaklarından biri sayılır. Delta, airBaltic ve Air Canada başlıca işletmecileridir.' },
+
+  { id: 'solar-impulse', ad: 'Solar Impulse', wiki: 'Solar Impulse', kat: 'donum',
+    uretici: 'Solar Impulse (İsviçre)', ilk: '2009 (Solar Impulse 1), 2014 (Solar Impulse 2)', rol: 'Güneş enerjili deneysel uçak', uretim: '2 (Solar Impulse 1 ve 2)',
+    neden: 'Hiç yakıt kullanmadan dünyayı dolaşan ilk uçak.',
+    bilgi: 'Projenin ikinci uçağı Solar Impulse 2, kanatlarındaki 17.000\'i aşkın güneş hücresiyle gündüz enerji toplayıp bataryaları sayesinde gece de uçabiliyordu. Bertrand Piccard ve André Borschberg sırayla pilotluk yaparak 2015–2016\'da bu uçakla 17 etapta dünyayı dolaştı. Kanat açıklığı bir Boeing 747\'ninkinden büyük, ağırlığı ise yalnızca 2,3 ton civarındaydı.' },
+
+  { id: 'tb2', ad: 'Bayraktar TB2', wiki: 'Baykar Bayraktar TB2', kat: 'populer',
+    uretici: 'Baykar', ilk: '2014', rol: 'Orta irtifa uzun havada kalışlı (MALE) silahlı İHA',
+    neden: 'Silahlı insansız hava araçlarının yaygınlaşmasında dönüm noktası; Türk havacılık sanayisinin ihracat simgesi.',
+    bilgi: 'Türkiye\'de yerli olarak geliştirilen insansız hava aracı; keşif ve hassas güdümlü mühimmatla taarruz görevleri yapabilir. Libya, Dağlık Karabağ ve Ukrayna\'da kullanılmasıyla küresel üne kavuştu; 30\'u aşkın ülkeyle ihracat anlaşması imzalandığı açıklandı.' },
+
+  { id: 'c919', ad: 'COMAC C919', wiki: 'Comac C919', kat: 'donum',
+    uretici: 'COMAC (Çin)', ilk: '5 Mayıs 2017', rol: 'Dar gövdeli jet yolcu uçağı',
+    neden: 'Çin\'in geliştirdiği ilk ana hat dar gövdeli jet yolcu uçağı; Airbus–Boeing ikilisine üçüncü bir aday.',
+    bilgi: 'A320 ve 737 ile aynı segmentte rekabet etmek üzere tasarlandı. 28 Mayıs 2023\'te China Eastern ile ilk ticari seferini yaptı. Motorları başta olmak üzere bazı kritik sistemleri Batılı tedarikçilerden geliyor.' },
+
+  { id: 'hurjet', ad: 'TUSAŞ Hürjet', wiki: 'TAI Hürjet', kat: 'populer',
+    uretici: 'TUSAŞ', ilk: '25 Nisan 2023', rol: 'Jet eğitim ve hafif taarruz uçağı',
+    neden: 'Türkiye\'nin ilk yerli jet eğitim uçağıdır.',
+    bilgi: 'Türk Hava Kuvvetleri\'nin eski T-38 eğitim jetlerinin yerini alması için geliştirildi. Ses hızını aşabilecek şekilde tasarlanan uçak, pilotları KAAN gibi yeni nesil savaş uçaklarına hazırlamayı amaçlar.' },
+
+  { id: 'kaan', ad: 'TUSAŞ KAAN', wiki: 'TAI Kaan', kat: 'populer',
+    uretici: 'TUSAŞ', ilk: '21 Şubat 2024', rol: '5. nesil çok rollü muharip uçak',
+    neden: 'Türkiye\'nin ilk yerli beşinci nesil savaş uçağı projesi.',
+    bilgi: 'Milli Muharip Uçak (MMU) programı kapsamında geliştirildi; uzun vadede F-16\'ların yerini alması hedefleniyor. İlk uçuşu Ankara\'da yaklaşık 13 dakika sürdü. Prototip F110 motorlarıyla uçtu; ilerleyen aşamada yerli motor kullanılması planlanıyor.' },
+
+  { id: 'h-4', ad: 'Hughes H-4 Hercules ("Spruce Goose")', wiki: 'Hughes H-4 Hercules', kat: 'donum',
+    uretici: 'Hughes Aircraft', ilk: '2 Kasım 1947', rol: 'Ağır nakliye deniz uçağı (prototip)', uretim: '1',
+    neden: 'Havacılık tarihinin en ünlü "tek uçuşu" ve en geniş kanat açıklıklı uçaklarından biri.',
+    bilgi: 'Savaş döneminin metal kıtlığı nedeniyle büyük ölçüde ahşaptan (huş ağacı) yapıldı; "Spruce Goose" (ladin kaz) lakabı yanlış olsa da yapıştı. Tek uçuşunu Howard Hughes\'un kumandasında yaptı ve kısa bir mesafe boyunca sudan birkaç on metre yükseldi. 97,5 metrelik kanat açıklığı 2019\'da Stratolaunch uçana kadar aşılamadı.' },
+
+  { id: 'j-3-cub', ad: 'Piper J-3 Cub', wiki: 'Piper J-3 Cub', kat: 'donum',
+    uretici: 'Piper Aircraft', ilk: '1938', rol: 'Hafif eğitim / genel havacılık uçağı', uretim: '≈20.000',
+    neden: 'Hafif uçak uçuşunu geniş kitlelere ulaştıran simge modeldir.',
+    bilgi: 'Sade, ucuz ve uçması kolay bu iki kişilik uçak "Cub sarısı" rengiyle tanınır. İkinci Dünya Savaşı\'nda L-4 Grasshopper adıyla gözetleme ve irtibat görevleri yaptı; ABD\'de on binlerce pilot uçmayı onunla öğrendi.' }
+];
+
+/* Wikipedia / Wikimedia Commons'tan önceden alınmış görsel bilgileri (5 Aralık 2026).
+   Böylece ziyaretçinin tarayıcısı Wikipedia API'sine bağlanmak zorunda kalmaz.
+   Burada kaydı olmayan (sonradan eklediğiniz) uçakların görseli, sayfa açılırken
+   Wikipedia API'sinden otomatik çekilir. */
+const GORSELLER = {
+  "wright-flyer": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/First_flight2.jpg/960px-First_flight2.jpg", "dosya": "First_flight2.jpg", "yazar": "John T. Daniels", "lisans": "Public domain", "tr": "https://tr.wikipedia.org/wiki/Wright_Flyer"},
+  "bleriot-xi": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Bleriot_XI_Thulin_A_1910_a.jpg/960px-Bleriot_XI_Thulin_A_1910_a.jpg", "dosya": "Bleriot_XI_Thulin_A_1910_a.jpg", "yazar": "J.Klank", "lisans": "CC BY 3.0", "tr": "https://tr.wikipedia.org/wiki/Bl%C3%A9riot_XI"},
+  "vecihi-k6": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Vecihi_K-VI.png/960px-Vecihi_K-VI.png", "dosya": "Vecihi_K-VI.png", "yazar": "Bilinmeyen yazar", "lisans": "Public domain", "tr": "https://tr.wikipedia.org/wiki/VEC%C4%B0H%C4%B0_K-VI"},
+  "spirit-of-st-louis": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Spirit_Of_St_Louis2.jpg/960px-Spirit_Of_St_Louis2.jpg", "dosya": "Spirit_Of_St_Louis2.jpg", "yazar": "Ad Meskens", "lisans": "CC BY-SA 3.0", "tr": null},
+  "ford-trimotor": {"src": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Ford_Trimotor_EAA.jpg", "dosya": "Ford_Trimotor_EAA.jpg", "yazar": "Alexf", "lisans": "CC BY-SA 3.0", "tr": null},
+  "dc-3": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/df/Douglas_DC-3%2C_SE-CFP.jpg/960px-Douglas_DC-3%2C_SE-CFP.jpg", "dosya": "Douglas_DC-3,_SE-CFP.jpg", "yazar": "Towpilot", "lisans": "CC BY-SA 3.0", "tr": "https://tr.wikipedia.org/wiki/Douglas_DC-3"},
+  "spitfire": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Spitfire_-_Season_Premiere_Airshow_2018_%28cropped%29.jpg/960px-Spitfire_-_Season_Premiere_Airshow_2018_%28cropped%29.jpg", "dosya": "Spitfire_-_Season_Premiere_Airshow_2018_(cropped).jpg", "yazar": "Airwolfhound", "lisans": "CC BY-SA 2.0", "tr": "https://tr.wikipedia.org/wiki/Supermarine_Spitfire"},
+  "he-178": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Flughafen_Rostock-Laage1.JPG/960px-Flughafen_Rostock-Laage1.JPG", "dosya": "Flughafen_Rostock-Laage1.JPG", "yazar": "Gryffindor", "lisans": "Public domain", "tr": "https://tr.wikipedia.org/wiki/Heinkel_He_178"},
+  "p-51": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/P-51-361.jpg/960px-P-51-361.jpg", "dosya": "P-51-361.jpg", "yazar": "USAAF/361st FG Association (via Al Richards)", "lisans": "Public domain", "tr": "https://tr.wikipedia.org/wiki/North_American_P-51_Mustang"},
+  "me-262": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Messerschmitt_Me_262A_at_the_National_Museum_of_the_USAF_%28cropped%29.jpg/960px-Messerschmitt_Me_262A_at_the_National_Museum_of_the_USAF_%28cropped%29.jpg", "dosya": "Messerschmitt_Me_262A_at_the_National_Museum_of_the_USAF_(cropped).jpg", "yazar": "USAF museum", "lisans": "Public domain", "tr": "https://tr.wikipedia.org/wiki/Messerschmitt_Me_262"},
+  "constellation": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/C-69.jpg/960px-C-69.jpg", "dosya": "C-69.jpg", "yazar": "USAF", "lisans": "Public domain", "tr": null},
+  "bell-x-1": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Bell_X-1_46-062_%28in_flight%29.jpg/960px-Bell_X-1_46-062_%28in_flight%29.jpg", "dosya": "Bell_X-1_46-062_(in_flight).jpg", "yazar": "NASA", "lisans": "Public domain", "tr": "https://tr.wikipedia.org/wiki/Bell_X-1"},
+  "an-2": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Antonov_An-2_%28cropped%29.jpg/960px-Antonov_An-2_%28cropped%29.jpg", "dosya": "Antonov_An-2_(cropped).jpg", "yazar": "Artem Katranzhi", "lisans": "CC BY-SA 2.0", "tr": "https://tr.wikipedia.org/wiki/Antonov_An-2"},
+  "comet": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/BEA_de_Havilland_DH-106_Comet_4B_Berlin.jpg/960px-BEA_de_Havilland_DH-106_Comet_4B_Berlin.jpg", "dosya": "BEA_de_Havilland_DH-106_Comet_4B_Berlin.jpg", "yazar": "Ralf Manteufel (düzenleme: Altair78)", "lisans": "GFDL 1.2", "tr": "https://tr.wikipedia.org/wiki/De_Havilland_Comet"},
+  "viscount": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Cambrian_Airways_Vickers_Viscount_Manteufel-5.jpg/960px-Cambrian_Airways_Vickers_Viscount_Manteufel-5.jpg", "dosya": "Cambrian_Airways_Vickers_Viscount_Manteufel-5.jpg", "yazar": "Ralf Manteufel", "lisans": "GFDL 1.2", "tr": null},
+  "b-52": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/B-52_Stratofortress_assigned_to_the_307th_Bomb_Wing_%28cropped%29.jpg/960px-B-52_Stratofortress_assigned_to_the_307th_Bomb_Wing_%28cropped%29.jpg", "dosya": "B-52_Stratofortress_assigned_to_the_307th_Bomb_Wing_(cropped).jpg", "yazar": "Airman 1st Class Victor J. Caputo", "lisans": "Public domain", "tr": "https://tr.wikipedia.org/wiki/Boeing_B-52_Stratofortress"},
+  "c-130": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Lockheed_C-130_Hercules.jpg/960px-Lockheed_C-130_Hercules.jpg", "dosya": "Lockheed_C-130_Hercules.jpg", "yazar": "U.S. Air Force photo by Tech. Sgt. Howard Blair", "lisans": "Public domain", "tr": "https://tr.wikipedia.org/wiki/Lockheed_C-130_Hercules"},
+  "cessna-172": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Cessna_172S_Skyhawk_SP%2C_Private_JP6817606.jpg/960px-Cessna_172S_Skyhawk_SP%2C_Private_JP6817606.jpg", "dosya": "Cessna_172S_Skyhawk_SP,_Private_JP6817606.jpg", "yazar": "Peter Bakema", "lisans": "GFDL 1.2", "tr": "https://tr.wikipedia.org/wiki/Cessna_172"},
+  "b-707": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Boeing_707-321B_Pan_Am_Freer.jpg/960px-Boeing_707-321B_Pan_Am_Freer.jpg", "dosya": "Boeing_707-321B_Pan_Am_Freer.jpg", "yazar": "Mike Freer", "lisans": "GFDL 1.2", "tr": "https://tr.wikipedia.org/wiki/Boeing_707"},
+  "mig-21": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Croatian_MiG-21_%28cropped%29.jpg/960px-Croatian_MiG-21_%28cropped%29.jpg", "dosya": "Croatian_MiG-21_(cropped).jpg", "yazar": "Gojanovic123456789", "lisans": "CC BY-SA 4.0", "tr": "https://tr.wikipedia.org/wiki/Mikoyan-Gurevi%C3%A7_MiG-21"},
+  "x-15": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/X-15_flying.jpg/960px-X-15_flying.jpg", "dosya": "X-15_flying.jpg", "yazar": "U.S. Air Force", "lisans": "Public domain", "tr": "https://tr.wikipedia.org/wiki/North_American_X-15"},
+  "sr-71": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/Lockheed_SR-71_Blackbird.jpg/960px-Lockheed_SR-71_Blackbird.jpg", "dosya": "Lockheed_SR-71_Blackbird.jpg", "yazar": "USAF / Judson Brohmer", "lisans": "Public domain", "tr": "https://tr.wikipedia.org/wiki/Lockheed_SR-71_Blackbird"},
+  "king-air": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/Tc-90_04l.jpg/960px-Tc-90_04l.jpg", "dosya": "Tc-90_04l.jpg", "yazar": "海上自衛隊", "lisans": "CC BY 4.0", "tr": "https://tr.wikipedia.org/wiki/Beechcraft_King_Air"},
+  "twin-otter": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/WinAir_De_Havilland_Canada_DHC-6-300_Twin_Otter_Breidenstein.jpg/960px-WinAir_De_Havilland_Canada_DHC-6-300_Twin_Otter_Breidenstein.jpg", "dosya": "WinAir_De_Havilland_Canada_DHC-6-300_Twin_Otter_Breidenstein.jpg", "yazar": "Timo Breidenstein", "lisans": "GFDL 1.2", "tr": "https://tr.wikipedia.org/wiki/De_Havilland_Canada_DHC-6_Twin_Otter"},
+  "b-737": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/South_African_Airlink_Boeing_737-200_Advanced_Smith.jpg/960px-South_African_Airlink_Boeing_737-200_Advanced_Smith.jpg", "dosya": "South_African_Airlink_Boeing_737-200_Advanced_Smith.jpg", "yazar": "Montague Smith (düzenleme: Altair78)", "lisans": "GFDL 1.2", "tr": "https://tr.wikipedia.org/wiki/Boeing_737"},
+  "harrier": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fb/Spanish_Hawker_Siddeley_AV-8S_Matador_in_flight_over_the_Mediterranean_Sea%2C_1_June_1988_%286430231%29.jpg/960px-Spanish_Hawker_Siddeley_AV-8S_Matador_in_flight_over_the_Mediterranean_Sea%2C_1_June_1988_%286430231%29.jpg", "dosya": "Spanish_Hawker_Siddeley_AV-8S_Matador_in_flight_over_the_Mediterranean_Sea,_1_June_1988_(6430231).jpg", "yazar": "Lieutenant Commander John R. Leenhouts, U.S. Navy; post-work FOX 52", "lisans": "Public domain", "tr": "https://tr.wikipedia.org/wiki/Hawker_Siddeley_Harrier"},
+  "b-747": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/B-747_Iberia.jpg/960px-B-747_Iberia.jpg", "dosya": "B-747_Iberia.jpg", "yazar": "Iberia Airlines", "lisans": "CC BY 2.0", "tr": "https://tr.wikipedia.org/wiki/Boeing_747"},
+  "concorde": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/British_Airways_Concorde_G-BOAC_03.jpg/960px-British_Airways_Concorde_G-BOAC_03.jpg", "dosya": "British_Airways_Concorde_G-BOAC_03.jpg", "yazar": "Eduard Marmet", "lisans": "CC BY-SA 3.0", "tr": "https://tr.wikipedia.org/wiki/Concorde"},
+  "tu-144": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Tupolev_TU-144_%286060104119%29.jpg/960px-Tupolev_TU-144_%286060104119%29.jpg", "dosya": "Tupolev_TU-144_(6060104119).jpg", "yazar": "clipperarctic", "lisans": "CC BY-SA 2.0", "tr": "https://tr.wikipedia.org/wiki/Tupolev_Tu-144"},
+  "a300": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/Iran_Air_Airbus_A300-605R%3B_EP-IBD%40FRA%3B06.07.2011_603ks_%285915220574%29.jpg/960px-Iran_Air_Airbus_A300-605R%3B_EP-IBD%40FRA%3B06.07.2011_603ks_%285915220574%29.jpg", "dosya": "Iran_Air_Airbus_A300-605R;_EP-IBD@FRA;06.07.2011_603ks_(5915220574).jpg", "yazar": "Aero Icarus from Zürich, Switzerland", "lisans": "CC BY-SA 2.0", "tr": "https://tr.wikipedia.org/wiki/Airbus_A300"},
+  "f-16": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/F-16_June_2008.jpg/960px-F-16_June_2008.jpg", "dosya": "F-16_June_2008.jpg", "yazar": "Master Sgt. Andy Dunaway", "lisans": "Public domain", "tr": "https://tr.wikipedia.org/wiki/General_Dynamics_F-16_Fighting_Falcon"},
+  "f-117": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/F-117_Nighthawk_Front.jpg/960px-F-117_Nighthawk_Front.jpg", "dosya": "F-117_Nighthawk_Front.jpg", "yazar": "Staff Sgt. Aaron Allmon II", "lisans": "Public domain", "tr": "https://tr.wikipedia.org/wiki/Lockheed_F-117_Nighthawk"},
+  "caravan": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Iraqi_Air_Force_Cessna_208_Caravan_training_mission.jpg/960px-Iraqi_Air_Force_Cessna_208_Caravan_training_mission.jpg", "dosya": "Iraqi_Air_Force_Cessna_208_Caravan_training_mission.jpg", "yazar": "Lt. Col. Scott Voskovitch", "lisans": "Public domain", "tr": "https://tr.wikipedia.org/wiki/Cessna_208_Caravan"},
+  "b-767": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/Delta_Air_Lines_B767-332_N130DL.jpg/960px-Delta_Air_Lines_B767-332_N130DL.jpg", "dosya": "Delta_Air_Lines_B767-332_N130DL.jpg", "yazar": "Richard Snyder (düzenleme: Altair78)", "lisans": "CC BY-SA 2.0", "tr": "https://tr.wikipedia.org/wiki/Boeing_767"},
+  "b-757": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/Delta_757-200_N713TW_on_final_approach_to_Boston_Dec_2024_2.jpg/960px-Delta_757-200_N713TW_on_final_approach_to_Boston_Dec_2024_2.jpg", "dosya": "Delta_757-200_N713TW_on_final_approach_to_Boston_Dec_2024_2.jpg", "yazar": "4300streetcar", "lisans": "CC BY 4.0", "tr": "https://tr.wikipedia.org/wiki/Boeing_757"},
+  "voyager": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Voyager_aircraft_return_from_non-stop_trip_around_the_world_%28EC87-0029-02%29.jpg/960px-Voyager_aircraft_return_from_non-stop_trip_around_the_world_%28EC87-0029-02%29.jpg", "dosya": "Voyager_aircraft_return_from_non-stop_trip_around_the_world_(EC87-0029-02).jpg", "yazar": "NASA Armstrong Flight Research Center / NASA/Thomas Harrop", "lisans": "Public domain", "tr": null},
+  "a320": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Airbus_A320-214%2C_Airbus_Industrie_JP7617615.jpg/960px-Airbus_A320-214%2C_Airbus_Industrie_JP7617615.jpg", "dosya": "Airbus_A320-214,_Airbus_Industrie_JP7617615.jpg", "yazar": "Pedro Aragão", "lisans": "CC BY-SA 3.0", "tr": "https://tr.wikipedia.org/wiki/Airbus_A320_ailesi"},
+  "atr-72": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/F-WWEZ_%28948%29_ATR.72-212A%28500%29_FlyFireFly_TLS_30AUG11_%286097869500%29_%28cropped%29.jpg/960px-F-WWEZ_%28948%29_ATR.72-212A%28500%29_FlyFireFly_TLS_30AUG11_%286097869500%29_%28cropped%29.jpg", "dosya": "F-WWEZ_(948)_ATR.72-212A(500)_FlyFireFly_TLS_30AUG11_(6097869500)_(cropped).jpg", "yazar": "Ken Fielding", "lisans": "CC BY-SA 3.0", "tr": "https://tr.wikipedia.org/wiki/ATR_72"},
+  "an-225": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Antonov_Design_Bureau_Antonov_An-225_Mriya_at_Leipzig_Halle_%28EDDP-LEJ%29.jpg/960px-Antonov_Design_Bureau_Antonov_An-225_Mriya_at_Leipzig_Halle_%28EDDP-LEJ%29.jpg", "dosya": "Antonov_Design_Bureau_Antonov_An-225_Mriya_at_Leipzig_Halle_(EDDP-LEJ).jpg", "yazar": "Myroslav Kaplun", "lisans": "CC BY-SA 4.0", "tr": "https://tr.wikipedia.org/wiki/Antonov_An-225_Mriya"},
+  "b-2": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/RAF_F-35B_integration_flying_training_with_USAF_B-2_30092019_-_4.jpg/960px-RAF_F-35B_integration_flying_training_with_USAF_B-2_30092019_-_4.jpg", "dosya": "RAF_F-35B_integration_flying_training_with_USAF_B-2_30092019_-_4.jpg", "yazar": "Royal Air Force", "lisans": "OGL v1.0", "tr": "https://tr.wikipedia.org/wiki/Northrop_Grumman_B-2_Spirit"},
+  "pc-12": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Pilatus_PC-12-45%2C_Royal_Flying_Doctor_Service_AN0636290.jpg/960px-Pilatus_PC-12-45%2C_Royal_Flying_Doctor_Service_AN0636290.jpg", "dosya": "Pilatus_PC-12-45,_Royal_Flying_Doctor_Service_AN0636290.jpg", "yazar": "Chris Finney", "lisans": "GFDL 1.2", "tr": "https://tr.wikipedia.org/wiki/Pilatus_PC-12"},
+  "crj": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/N466SW_LAX_%2830314755488%29.jpg/960px-N466SW_LAX_%2830314755488%29.jpg", "dosya": "N466SW_LAX_(30314755488).jpg", "yazar": "ERIC SALARD from PARIS, FRANCE", "lisans": "CC BY-SA 2.0", "tr": "https://tr.wikipedia.org/wiki/Bombardier_CRJ100/200"},
+  "at-802": {"src": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Air_tractor_arrendado_por_CONAF_%28modified%29.jpg", "dosya": "Air_tractor_arrendado_por_CONAF_(modified).jpg", "yazar": "Daniel VA", "lisans": "CC BY-SA 4.0", "tr": null},
+  "b-777": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Cathay_Pacific_Boeing_777-200%3B_B-HNL%40HKG.jpg/960px-Cathay_Pacific_Boeing_777-200%3B_B-HNL%40HKG.jpg", "dosya": "Cathay_Pacific_Boeing_777-200;_B-HNL@HKG.jpg", "yazar": "Aero Icarus from Zürich, Switzerland", "lisans": "CC BY-SA 2.0", "tr": "https://tr.wikipedia.org/wiki/Boeing_777"},
+  "cl-415": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c6/I-DPCN_at_work_03_%28cropped%29.jpg/960px-I-DPCN_at_work_03_%28cropped%29.jpg", "dosya": "I-DPCN_at_work_03_(cropped).jpg", "yazar": "Maarten Visser", "lisans": "CC BY-SA 2.0", "tr": "https://tr.wikipedia.org/wiki/Canadair_CL-415"},
+  "dash-8": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Hamburg_Airport_Wider%C3%B8e_Bombardier_DHC-8-402Q_LN-WDR_%28DSC08713%29.jpg/960px-Hamburg_Airport_Wider%C3%B8e_Bombardier_DHC-8-402Q_LN-WDR_%28DSC08713%29.jpg", "dosya": "Hamburg_Airport_Widerøe_Bombardier_DHC-8-402Q_LN-WDR_(DSC08713).jpg", "yazar": "MarcelX42", "lisans": "CC BY-SA 4.0", "tr": "https://tr.wikipedia.org/wiki/De_Havilland_Canada_Dash_8"},
+  "sr22": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9f/Cirrus_SR-22_G3_GTS_AN1594917.jpg/960px-Cirrus_SR-22_G3_GTS_AN1594917.jpg", "dosya": "Cirrus_SR-22_G3_GTS_AN1594917.jpg", "yazar": "Alan Lebeda", "lisans": "GFDL 1.2", "tr": "https://tr.wikipedia.org/wiki/Cirrus_SR22"},
+  "e-jet": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/KLM_Cityhopper_-_Embraer_190LR_-_AN2571563.jpg/960px-KLM_Cityhopper_-_Embraer_190LR_-_AN2571563.jpg", "dosya": "KLM_Cityhopper_-_Embraer_190LR_-_AN2571563.jpg", "yazar": "Richard Vandervord", "lisans": "CC BY-SA 4.0", "tr": "https://tr.wikipedia.org/wiki/Embraer_E-Jet_ailesi"},
+  "beluga": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f6/Hamburg-Finkenwerder_Airport_Airbus_Transport_International_Airbus_A300B4-608ST_F-GSTD_%28DSC09656%29.jpg/960px-Hamburg-Finkenwerder_Airport_Airbus_Transport_International_Airbus_A300B4-608ST_F-GSTD_%28DSC09656%29.jpg", "dosya": "Hamburg-Finkenwerder_Airport_Airbus_Transport_International_Airbus_A300B4-608ST_F-GSTD_(DSC09656).jpg", "yazar": "MarcelX42", "lisans": "CC BY-SA 4.0", "tr": "https://tr.wikipedia.org/wiki/Airbus_Beluga"},
+  "a380": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/A6-EDY_A380_Emirates_31_jan_2013_jfk_%288442269364%29_%28cropped%29.jpg/960px-A6-EDY_A380_Emirates_31_jan_2013_jfk_%288442269364%29_%28cropped%29.jpg", "dosya": "A6-EDY_A380_Emirates_31_jan_2013_jfk_(8442269364)_(cropped).jpg", "yazar": "Maarten Visser from Capelle aan den IJssel, Nederland", "lisans": "CC BY-SA 2.0", "tr": "https://tr.wikipedia.org/wiki/Airbus_A380"},
+  "f-35": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/61/F-35A_flight_%28cropped%29.jpg/960px-F-35A_flight_%28cropped%29.jpg", "dosya": "F-35A_flight_(cropped).jpg", "yazar": "U.S. Air Force photo by Master Sgt. Donald R. Allen", "lisans": "Public domain", "tr": "https://tr.wikipedia.org/wiki/Lockheed_Martin_F-35_Lightning_II"},
+  "b-787": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Japan_Airlines_Boeing_787-9_JA867J_after_departing_Runway_33L_Boston_Feb_2025_3.jpg/960px-Japan_Airlines_Boeing_787-9_JA867J_after_departing_Runway_33L_Boston_Feb_2025_3.jpg", "dosya": "Japan_Airlines_Boeing_787-9_JA867J_after_departing_Runway_33L_Boston_Feb_2025_3.jpg", "yazar": "4300streetcar", "lisans": "CC BY 4.0", "tr": "https://tr.wikipedia.org/wiki/Boeing_787"},
+  "phenom-300": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/Embraer_505_Phenom_300%2C_Aerojet_JP7625910.jpg/960px-Embraer_505_Phenom_300%2C_Aerojet_JP7625910.jpg", "dosya": "Embraer_505_Phenom_300,_Aerojet_JP7625910.jpg", "yazar": "Aktug Ates", "lisans": "GFDL 1.2", "tr": null},
+  "g650": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/G-ULFS_Gulfstream_G650_CVT_05-05-16_%2827046023031%29_%28cropped%29.jpg/960px-G-ULFS_Gulfstream_G650_CVT_05-05-16_%2827046023031%29_%28cropped%29.jpg", "dosya": "G-ULFS_Gulfstream_G650_CVT_05-05-16_(27046023031)_(cropped).jpg", "yazar": "Rob Hodgkins", "lisans": "CC BY-SA 2.0", "tr": null},
+  "a350": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/EGLF_-_Airbus_A350-941_-_F-WZNW.jpg/960px-EGLF_-_Airbus_A350-941_-_F-WZNW.jpg", "dosya": "EGLF_-_Airbus_A350-941_-_F-WZNW.jpg", "yazar": "Steve Lynes", "lisans": "CC BY 2.0", "tr": "https://tr.wikipedia.org/wiki/Airbus_A350"},
+  "a220": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Airbus_A220-300.jpg/960px-Airbus_A220-300.jpg", "dosya": "Airbus_A220-300.jpg", "yazar": "Romain COUPY", "lisans": "CC BY-SA 4.0", "tr": "https://tr.wikipedia.org/wiki/Airbus_A220"},
+  "solar-impulse": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/SolarImpulse_HB-SIA_landing_Brussels_Airport_3-crop.jpg/960px-SolarImpulse_HB-SIA_landing_Brussels_Airport_3-crop.jpg", "dosya": "SolarImpulse_HB-SIA_landing_Brussels_Airport_3-crop.jpg", "yazar": "Brussels Airport", "lisans": "CC BY-SA 2.0", "tr": "https://tr.wikipedia.org/wiki/Solar_Impulse"},
+  "tb2": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Bayraktar_TB2_Runway.jpg/960px-Bayraktar_TB2_Runway.jpg", "dosya": "Bayraktar_TB2_Runway.jpg", "yazar": "Bayhaluk", "lisans": "CC BY-SA 4.0", "tr": "https://tr.wikipedia.org/wiki/Baykar_Bayraktar_TB2"},
+  "c919": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/B-919A%40PEK_%2820221226151722%29.jpg/960px-B-919A%40PEK_%2820221226151722%29.jpg", "dosya": "B-919A@PEK_(20221226151722).jpg", "yazar": "N509FZ", "lisans": "CC BY-SA 4.0", "tr": "https://tr.wikipedia.org/wiki/Comac_C919"},
+  "hurjet": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/TAI_H%C3%BCrjet_Teknofest_2023.jpg/960px-TAI_H%C3%BCrjet_Teknofest_2023.jpg", "dosya": "TAI_Hürjet_Teknofest_2023.jpg", "yazar": "tolgaozbekcom", "lisans": "CC BY 3.0", "tr": "https://tr.wikipedia.org/wiki/TUSA%C5%9E_H%C3%BCrjet"},
+  "kaan": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/IMG-TAI-TFX.jpg/960px-IMG-TAI-TFX.jpg", "dosya": "IMG-TAI-TFX.jpg", "yazar": "Dimir", "lisans": "CC BY-SA 4.0", "tr": "https://tr.wikipedia.org/wiki/TUSA%C5%9E_Kaan"},
+  "h-4": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/H-4_Hercules_2.jpg/960px-H-4_Hercules_2.jpg", "dosya": "H-4_Hercules_2.jpg", "yazar": "SDASM Archives", "lisans": "Public domain", "tr": "https://tr.wikipedia.org/wiki/Hughes_H-4_Hercules"},
+  "j-3-cub": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/Piper_J3C_Cub_04.jpg/960px-Piper_J3C_Cub_04.jpg", "dosya": "Piper_J3C_Cub_04.jpg", "yazar": "Huhu Uet", "lisans": "CC BY 3.0", "tr": "https://tr.wikipedia.org/wiki/Piper_J-3_Cub"}
+};
+
+/* =====================================================================
+   TARİH VE SEÇİM
+   ===================================================================== */
+const GUN_MS = 86400000;
+const FARK_MS = SAAT_FARKI_SAAT * 3600000;
+
+function isoGunNo(iso) {
+  const [y, a, g] = iso.split('-').map(Number);
+  return Math.floor(Date.UTC(y, a - 1, g) / GUN_MS);
+}
+function bugunGunNo() { return Math.floor((Date.now() + FARK_MS) / GUN_MS); }
+function tarihYaz(gunNo, uzun) {
+  const secenek = uzun
+    ? { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }
+    : { timeZone: 'UTC', day: '2-digit', month: '2-digit', year: 'numeric' };
+  return new Date(gunNo * GUN_MS).toLocaleDateString('tr-TR', secenek);
+}
+
+// Küçük, deterministik bir özet (FNV-1a). Herkes aynı gün aynı uçağı görsün diye.
+function ozet(metin) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < metin.length; i++) {
+    h ^= metin.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return h >>> 0;
+}
+
+/* Başlangıç gününden verilen güne kadar her günün uçağını hesaplar.
+   Kural: Önce hiç gösterilmemiş uçaklar (aralarında rastgele ama
+   deterministik seçim); hepsi gösterildiyse en uzun süredir
+   gösterilmeyen ilk %15'lik dilimden biri. Böylece tekrar araları
+   uzun olur ve her turda sıra biraz değişir. */
+function takvimHesapla(sonGun) {
+  const bas = isoGunNo(BASLANGIC);
+  const eklenmeGunu = new Map(UCAKLAR.map(u => [u.id, u.eklendi ? isoGunNo(u.eklendi) : -Infinity]));
+  const sonGosterim = new Map();
+  const liste = [];
+  for (let g = bas; g <= sonGun; g++) {
+    const havuz = UCAKLAR.filter(u => eklenmeGunu.get(u.id) <= g);
+    if (!havuz.length) continue;
+    let adaylar = havuz.filter(u => !sonGosterim.has(u.id));
+    if (!adaylar.length) {
+      const sirali = havuz.slice().sort((a, b) => sonGosterim.get(a.id) - sonGosterim.get(b.id));
+      // Çok uzun süredir (1,25 turdan fazla) gösterilmeyen varsa doğrudan o seçilir
+      adaylar = (g - sonGosterim.get(sirali[0].id) >= havuz.length * 1.25)
+        ? [sirali[0]]
+        : sirali.slice(0, Math.max(1, Math.floor(havuz.length * 0.15)));
+    }
+    let secilen = adaylar[0], enKucuk = Infinity;
+    for (const u of adaylar) {
+      const h = ozet(u.id + '|' + g);
+      if (h < enKucuk) { enKucuk = h; secilen = u; }
+    }
+    sonGosterim.set(secilen.id, g);
+    liste.push({ gun: g, ucak: secilen });
+  }
+  return liste;
+}
+
+/* =====================================================================
+   WİKİPEDİA'DAN GÖRSEL
+   ===================================================================== */
+const API = 'https://en.wikipedia.org/w/api.php';
+const ONBELLEK_SURUM = 'ucak-gorsel-v2:';
+const ONBELLEK_OMUR = 7 * GUN_MS;
+
+async function apiCagir(parametreler) {
+  const url = API + '?' + new URLSearchParams(Object.assign(
+    { format: 'json', formatversion: '2', origin: '*' }, parametreler));
+  const yanit = await fetch(url);
+  if (!yanit.ok) throw new Error('Wikipedia yanıtı: ' + yanit.status);
+  return yanit.json();
+}
+
+function duzMetin(html) {
+  if (!html) return '';
+  const belge = new DOMParser().parseFromString(html, 'text/html');
+  return belge.body.textContent.replace(/\s+/g, ' ').trim().slice(0, 140);
+}
+
+async function gorselBilgisiGetir(ucak) {
+  const anahtar = ONBELLEK_SURUM + ucak.wiki;
+  try {
+    const kayit = JSON.parse(localStorage.getItem(anahtar) || 'null');
+    if (kayit && Date.now() - kayit.zaman < ONBELLEK_OMUR) return kayit.veri;
+  } catch (e) { /* önbellek yoksa sorun değil */ }
+
+  const ortak = {
+    action: 'query', redirects: '1',
+    prop: 'pageimages|langlinks', piprop: 'thumbnail|name', pithumbsize: '960',
+    lllang: 'tr', llprop: 'url'
+  };
+  let sonuc = await apiCagir(Object.assign({ titles: ucak.wiki }, ortak));
+  let sayfa = sonuc.query && sonuc.query.pages && sonuc.query.pages[0];
+
+  // Başlık bulunamazsa veya görseli yoksa Wikipedia aramasıyla dene
+  if (!sayfa || sayfa.missing || !sayfa.thumbnail) {
+    sonuc = await apiCagir(Object.assign({ generator: 'search', gsrsearch: ucak.wiki + ' aircraft', gsrlimit: '1' }, ortak));
+    const aday = sonuc.query && sonuc.query.pages && sonuc.query.pages[0];
+    if (aday && aday.thumbnail) sayfa = aday;
+  }
+  if (!sayfa || sayfa.missing) throw new Error('Makale bulunamadı');
+
+  const veri = {
+    sayfaBasligi: sayfa.title,
+    src: sayfa.thumbnail ? sayfa.thumbnail.source : null,
+    dosya: sayfa.pageimage || null,
+    tr: sayfa.langlinks && sayfa.langlinks[0] && sayfa.langlinks[0].url || null,
+    yazar: '', lisans: ''
+  };
+
+  if (veri.dosya) {
+    try {
+      const m = await apiCagir({
+        action: 'query', prop: 'imageinfo', iiprop: 'extmetadata',
+        iiextmetadatafilter: 'Artist|LicenseShortName', titles: 'File:' + veri.dosya
+      });
+      const p = m.query && m.query.pages && m.query.pages[0];
+      const meta = p && p.imageinfo && p.imageinfo[0] && p.imageinfo[0].extmetadata || {};
+      veri.yazar = duzMetin(meta.Artist && meta.Artist.value);
+      veri.lisans = duzMetin(meta.LicenseShortName && meta.LicenseShortName.value);
+    } catch (e) { /* lisans bilgisi alınamazsa yalnızca dosya bağlantısı gösterilir */ }
+  }
+
+  try { localStorage.setItem(anahtar, JSON.stringify({ zaman: Date.now(), veri })); } catch (e) {}
+  return veri;
+}
+
+/* =====================================================================
+   ARAYÜZ
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+let takvim = [];
+let gosterilenGun = null;
+let sonHesaplananGun = null;
+let tumunuGoster = false;
+let istekNo = 0;
+
+function wikiAdresi(baslik) {
+  return 'https://en.wikipedia.org/wiki/' + encodeURIComponent(baslik.replace(/ /g, '_'));
+}
+
+function yerTutucu(metin, yukleniyor) {
+  const cerceve = $('gorsel-cerceve');
+  cerceve.classList.toggle('yukleniyor', !!yukleniyor);
+  $('yer-tutucu').hidden = false;
+  $('yer-tutucu-metin').textContent = metin;
+}
+
+function wikiLinkiAyarla(trUrl, baslik) {
+  const link = $('wiki-link');
+  link.href = trUrl || wikiAdresi(baslik);
+  link.textContent = trUrl ? 'Vikipedi\'de oku (Türkçe) →' : 'Wikipedia\'da oku (İngilizce) →';
+}
+
+function krediYaz(veri) {
+  const kredi = $('gorsel-kredi');
+  kredi.textContent = '';
+  if (!veri.dosya) return;
+  const a = document.createElement('a');
+  a.href = 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(veri.dosya.replace(/ /g, '_'));
+  a.target = '_blank';
+  a.rel = 'noopener';
+  a.textContent = 'Wikimedia Commons';
+  const parcalar = ['Görsel'];
+  if (veri.yazar) parcalar.push(veri.yazar);
+  if (veri.lisans) parcalar.push(veri.lisans);
+  kredi.append(parcalar.join(' · ') + ' · ', a);
+}
+
+/* Önce sayfaya gömülü görsel adresi denenir; açılmazsa (veya uçak sonradan
+   eklendiyse) görsel Wikipedia API'sinden aranır. */
+function gorselYukle(ucak) {
+  const benimIstegim = ++istekNo;
+  const img = $('gorsel');
+  img.classList.remove('hazir');
+  img.removeAttribute('src');
+  img.alt = ucak.ad;
+  $('gorsel-kredi').textContent = '';
+  yerTutucu('Görsel yükleniyor…', true);
+
+  const gomulu = GORSELLER[ucak.id];
+  wikiLinkiAyarla(gomulu && gomulu.tr, ucak.wiki);
+
+  // Görsel açılmazsa 1,5 sn sonra bir kez daha dener, yine olmazsa basarisizsa() çağrılır
+  const dene = (veri, basarisizsa) => {
+    let tekrar = false;
+    img.onload = () => {
+      if (benimIstegim !== istekNo) return;
+      img.classList.add('hazir');
+      $('yer-tutucu').hidden = true;
+      krediYaz(veri);
+    };
+    img.onerror = () => {
+      if (benimIstegim !== istekNo) return;
+      if (!tekrar) {
+        tekrar = true;
+        setTimeout(() => {
+          if (benimIstegim !== istekNo) return;
+          img.src = veri.src + (veri.src.includes('?') ? '&' : '?') + 'tekrar=1';
+        }, 1500);
+        return;
+      }
+      basarisizsa();
+    };
+    img.src = veri.src;
+  };
+
+  const apiIleDene = async () => {
+    let veri = null;
+    try { veri = await gorselBilgisiGetir(ucak); } catch (e) { /* aşağıda ele alınıyor */ }
+    if (benimIstegim !== istekNo) return;
+    if (!veri) { yerTutucu('Görsel şu an yüklenemedi.', false); return; }
+    wikiLinkiAyarla(veri.tr, veri.sayfaBasligi);
+    if (!veri.src) { yerTutucu('Bu uçak için serbest lisanslı görsel bulunamadı.', false); return; }
+    dene(veri, () => yerTutucu('Görsel şu an yüklenemedi.', false));
+  };
+
+  if (gomulu) dene(gomulu, apiIleDene);
+  else apiIleDene();
+}
+
+function kartiDoldur(kayit) {
+  const u = kayit.ucak;
+  const kat = KATEGORI[u.kat];
+  const bugun = kayit.gun === sonHesaplananGun;
+  gosterilenGun = kayit.gun;
+
+  $('rozet').textContent = kat.ad;
+  $('rozet').className = 'rozet ' + kat.sinif;
+  $('gun-etiketi').textContent = bugun ? 'Bugünün uçağı' : tarihYaz(kayit.gun, true) + ' tarihinde gösterildi';
+  $('ucak-adi').textContent = u.ad;
+  $('neden').textContent = u.neden;
+  $('bilgi').textContent = u.bilgi;
+  $('bugune-don').hidden = bugun;
+
+  const dl = $('ozellikler');
+  dl.replaceChildren();
+  [['Üretici', u.uretici], ['İlk uçuş', u.ilk], ['Rolü', u.rol], ['Üretim', u.uretim]]
+    .filter(([, deger]) => deger)
+    .forEach(([etiket, deger]) => {
+      const dt = document.createElement('dt'); dt.textContent = etiket;
+      const dd = document.createElement('dd'); dd.textContent = deger;
+      dl.append(dt, dd);
+    });
+
+  document.title = u.ad + ' · Günün Uçağı';
+  gorselYukle(u);
+  tabloyuCiz();
+}
+
+function tabloyuCiz() {
+  const govde = $('gecmis-govde');
+  govde.replaceChildren();
+  const sirali = takvim.slice().reverse();                 // en yeni en üstte
+  const gorunen = tumunuGoster ? sirali : sirali.slice(0, TABLODA_ILK_GOSTERILEN);
+
+  for (const kayit of gorunen) {
+    const tr = document.createElement('tr');
+    tr.dataset.gun = kayit.gun;
+    tr.tabIndex = 0;
+    if (kayit.gun === gosterilenGun) tr.classList.add('secili');
+
+    const tdTarih = document.createElement('td');
+    tdTarih.className = 'tarih';
+    tdTarih.textContent = tarihYaz(kayit.gun, false);
+
+    const tdAd = document.createElement('td');
+    tdAd.className = 'ad';
+    tdAd.textContent = kayit.ucak.ad;
+    if (kayit.gun === sonHesaplananGun) {
+      const isaret = document.createElement('span');
+      isaret.className = 'bugun-isareti';
+      isaret.textContent = 'Bugün';
+      tdAd.append(isaret);
+    }
+
+    const tdTur = document.createElement('td');
+    tdTur.className = 'tur';
+    const rozet = document.createElement('span');
+    rozet.className = 'rozet ' + KATEGORI[kayit.ucak.kat].sinif;
+    rozet.textContent = KATEGORI[kayit.ucak.kat].ad;
+    tdTur.append(rozet);
+
+    tr.append(tdTarih, tdAd, tdTur);
+    govde.append(tr);
+  }
+
+  const dugme = $('tumunu-goster');
+  dugme.hidden = sirali.length <= TABLODA_ILK_GOSTERILEN;
+  dugme.textContent = tumunuGoster ? 'Daha az göster' : 'Tümünü göster (' + sirali.length + ')';
+}
+
+function kayitAc(gun) {
+  const kayit = takvim.find(k => k.gun === gun);
+  if (!kayit) return;
+  kartiDoldur(kayit);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function yenile() {
+  const bugun = Math.max(bugunGunNo(), isoGunNo(BASLANGIC));
+  const bugunuGosteriyordu = gosterilenGun === null || gosterilenGun === sonHesaplananGun;
+  sonHesaplananGun = bugun;
+  takvim = takvimHesapla(bugun);
+  $('baslik-tarih').textContent = tarihYaz(bugun, true);
+  if (bugunuGosteriyordu) kartiDoldur(takvim[takvim.length - 1]);
+  else tabloyuCiz();
+}
+
+function geriSayimGuncelle() {
+  if (bugunGunNo() > sonHesaplananGun) yenile();
+  const kalan = GUN_MS - ((Date.now() + FARK_MS) % GUN_MS);
+  const s = Math.floor(kalan / 1000);
+  const iki = n => String(n).padStart(2, '0');
+  $('geri-sayim').textContent = iki(Math.floor(s / 3600)) + ':' + iki(Math.floor(s / 60) % 60) + ':' + iki(s % 60);
+}
+
+$('gecmis-govde').addEventListener('click', e => {
+  const tr = e.target.closest('tr');
+  if (tr) kayitAc(Number(tr.dataset.gun));
+});
+$('gecmis-govde').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const tr = e.target.closest('tr');
+  if (tr) { e.preventDefault(); kayitAc(Number(tr.dataset.gun)); }
+});
+$('tumunu-goster').addEventListener('click', () => { tumunuGoster = !tumunuGoster; tabloyuCiz(); });
+$('bugune-don').addEventListener('click', () => kayitAc(sonHesaplananGun));
+
+yenile();
+geriSayimGuncelle();
+setInterval(geriSayimGuncelle, 1000);
+</script>
+</body>
+</html>
